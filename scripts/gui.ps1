@@ -681,15 +681,28 @@ if ($lang -eq "zh") { $cmbLanguage.SelectedIndex = 1 } else { $cmbLanguage.Selec
 
 # ===== Helpers =====
 function Play-SoundAsync($soundPath) {
-    if ($soundPath -and (Test-Path $soundPath)) {
+    if (-not $soundPath -or -not (Test-Path $soundPath)) {
+        [System.Windows.MessageBox]::Show("$($loc.soundNotFound) $soundPath", "Error", "OK", "Warning")
+        return
+    }
+    if ($soundPath -match '\.wav$') {
+        # 即时预览：在 GUI 进程内直接用 SoundPlayer 播放 WAV，毫秒级出声，无需另起 powershell 进程。
+        # 代价：SoundPlayer 不支持音量控制，预览音量按系统默认（可能与音量滑块不一致，仅预览时）。
+        try {
+            Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+            $sp = New-Object System.Media.SoundPlayer $soundPath
+            $sp.Play()
+        } catch {
+            [System.Media.SystemSounds]::Exclamation.Play()
+        }
+    } else {
+        # MP3 等仍需 WMPlayer 才能播放，回退到独立进程（保留音量控制）。
         Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
             "$PSScriptRoot/play-sound.ps1",
             '-Sound', $soundPath,
             '-Volume', ($sldVolume.Value / 100.0)
         )
-    } else {
-        [System.Windows.MessageBox]::Show("$($loc.soundNotFound) $soundPath", "Error", "OK", "Warning")
     }
 }
 
