@@ -1,7 +1,7 @@
 {
   "name": "claude-code-alert",
-  "description": "在 Claude Code 需要你确认（yes/权限）、任务完成等待输入、出现错误或长时间无响应时，用声音提醒你。v2.0 支持每场景独立音效 + 图形化设置面板。",
-  "version": "2.0.0",
+  "description": "在 Claude Code 需要你确认（yes/权限）、任务完成等待输入、出现错误或长时间无响应时，用声音提醒你。v2.1 支持每场景独立音效 + 图形化设置面板，NAudio 进程内解码（WAV/MP3 通吃，无需 ffmpeg）。",
+  "version": "2.1.0",
   "author": {
     "name": "cc提示"
   }
