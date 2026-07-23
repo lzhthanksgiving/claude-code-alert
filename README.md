@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows-blue.svg)](https://www.microsoft.com/windows)
 
-> ⚠️ **仅支持 Windows**。本插件依赖 PowerShell 5.1 与 WPF（均随 Windows 10/11 自带），播放使用系统音频接口，无需安装任何第三方运行库。
+> ⚠️ **仅支持 Windows**。本插件依赖 PowerShell 5.1 与 WPF（均随 Windows 10/11 自带），音频播放通过随包分发的 `NAudio.dll` 进程内解码（WAV/MP3 通吃），无需单独安装任何第三方运行库。
 
 ## 什么时候会响
 
@@ -144,7 +144,8 @@ claude-code-alert/
 ├── scripts/
 │   ├── config.ps1                  # 配置加载（向后兼容旧格式）
 │   ├── claude-alert.ps1            # 钩子主逻辑（心跳 + 每事件音效分发）
-│   ├── play-sound.ps1              # 音频播放（SoundPlayer/WMPlayer）
+│   ├── play-sound.ps1              # 音频播放（NAudio 进程内解码，支持 WAV/MP3）
+│   ├── NAudio.dll                  # 音频解码库（net35，随包分发，play-sound.ps1 自动加载）
 │   ├── generate-sounds.ps1         # PCM 音效合成器（5 个内置 WAV）
 │   ├── gui.ps1                     # WPF 图形化设置界面
 │   ├── install.ps1                 # 作用域管理 + 桌面快捷方式
