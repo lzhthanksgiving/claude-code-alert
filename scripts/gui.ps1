@@ -389,6 +389,21 @@ $loc = Get-Locale $lang
         </StackPanel>
       </Grid>
 
+      <!-- Plugin On/Off -->
+      <Grid Margin="0,0,0,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Ellipse x:Name="elpPluginState" Grid.Column="0" Width="12" Height="12" Fill="#34C759" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+          <TextBlock x:Name="lblPluginState" Text="Plugin: Enabled" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+          <TextBlock x:Name="lblPluginHint" Text="Click to mute all alerts immediately" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Button Grid.Column="2" x:Name="btnTogglePlugin" Content="Disable" MinWidth="110" Height="32" FontSize="13"/>
+      </Grid>
+
       <!-- Volume -->
       <GroupBox x:Name="gbVolume" Header="" Padding="12" Margin="0,0,0,8">
         <Grid>
@@ -621,6 +636,10 @@ $tbSource          = Get-Ctrl 'tbSource'
 $btnDefaults       = Get-Ctrl 'btnDefaults'
 $btnCancel         = Get-Ctrl 'btnCancel'
 $btnSave           = Get-Ctrl 'btnSave'
+$btnTogglePlugin   = Get-Ctrl 'btnTogglePlugin'
+$elpPluginState    = Get-Ctrl 'elpPluginState'
+$lblPluginState    = Get-Ctrl 'lblPluginState'
+$lblPluginHint     = Get-Ctrl 'lblPluginHint'
 
 # ===== Apply locale translations =====
 function Apply-Locale($loc) {
@@ -732,6 +751,11 @@ function Load-ConfigToGUI {
         else { $rbProject.IsChecked = $true }
     } else { $rbGlobal.IsChecked = $true }
 
+    # Reflect the live enabled state on the Disable radio (kept in sync with the toggle button)
+    if (-not (Get-PluginEnabled)) {
+        $rbDisabled.IsChecked = $true
+    }
+
     $projRoot = $env:CLAUDE_PROJECT_ROOT
     if (-not $projRoot) { $projRoot = (Get-Location).Path }
     if (-not $txtProjectPath.Text) { $txtProjectPath.Text = $projRoot }
@@ -793,6 +817,89 @@ function Restore-Defaults {
     [System.Windows.MessageBox]::Show($loc.defaultsRestored, "Defaults Restored", "OK", "Information")
 }
 
+# ===== Plugin enable/disable toggle =====
+# This is the real master switch: it writes the top-level `enabled` flag in the
+# user config (~/.claude-code-alert/config.json). config.ps1 mutes ALL events and
+# the watchdog when enabled=false. Disabling also kills any running watchdog
+# process for immediate silence; enabling relaunches it for immediate effect.
+
+function Get-ActiveConfigPath {
+    # Write to whichever config file is actually in effect (Get-AlertConfig._source),
+    # so the toggle always overrides the real active config (plugin-root > project > user).
+    $c = Get-AlertConfig
+    if ($c._source -and $c._source -ne 'defaults' -and (Test-Path $c._source)) {
+        return $c._source
+    }
+    return Join-Path $env:USERPROFILE '.claude-code-alert/config.json'
+}
+
+function Get-PluginEnabled {
+    $path = Get-ActiveConfigPath
+    if (Test-Path $path) {
+        try {
+            $j = [System.IO.File]::ReadAllText($path, [System.Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
+            if ($j.PSObject.Properties['enabled']) { return [bool]$j.enabled }
+        } catch { }
+    }
+    return $true
+}
+
+function Set-PluginEnabled([bool]$enable) {
+    $path = Get-ActiveConfigPath
+    $dir = Split-Path $path -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+    $obj = $null
+    if (Test-Path $path) {
+        try { $obj = [System.IO.File]::ReadAllText($path, [System.Text.UTF8Encoding]::new($false)) | ConvertFrom-Json } catch { $obj = $null }
+    }
+    if (-not $obj) { $obj = [PSCustomObject]@{} }
+    if ($enable) {
+        $obj | Add-Member -NotePropertyName 'enabled' -NotePropertyValue $true -Force
+    } else {
+        $obj | Add-Member -NotePropertyName 'enabled' -NotePropertyValue $false -Force
+    }
+    $obj | ConvertTo-Json -Depth 4 | Set-Content -Path $path -Encoding UTF8
+
+    if (-not $enable) {
+        # 立即终止看门狗后台进程，确保彻底静音
+        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'watchdog\.ps1' } | ForEach-Object {
+            try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch { }
+        }
+        $lock = Join-Path $env:TEMP 'claude-code-alert\watchdog.lock'
+        if (Test-Path $lock) { Remove-Item $lock -Force -ErrorAction SilentlyContinue }
+    } else {
+        # 立即拉起看门狗，恢复卡住检测
+        $wd = Join-Path $PSScriptRoot 'start-watchdog.ps1'
+        if (Test-Path $wd) {
+            Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $wd) -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+function Update-PluginToggleUI {
+    $enabled = Get-PluginEnabled
+    if ($enabled) {
+        $elpPluginState.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom('#34C759')
+        $lblPluginState.Text = $loc.pluginEnabled
+        $lblPluginHint.Text = $loc.pluginHintOn
+        $btnTogglePlugin.Content = $loc.toggleDisable
+    } else {
+        $elpPluginState.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFrom('#B0B0B0')
+        $lblPluginState.Text = $loc.pluginDisabled
+        $lblPluginHint.Text = $loc.pluginHintOff
+        $btnTogglePlugin.Content = $loc.toggleEnable
+    }
+}
+
+$btnTogglePlugin.Add_Click({
+    $cur = Get-PluginEnabled
+    $new = -not $cur
+    Set-PluginEnabled -enable $new
+    # keep the Scope radio in sync so Save stays consistent
+    if ($new) { $rbGlobal.IsChecked = $true } else { $rbDisabled.IsChecked = $true }
+    Update-PluginToggleUI
+})
+
 # ===== Wire event handlers =====
 $sldVolume.Add_ValueChanged({ $lblVolume.Content = "$([math]::Round($sldVolume.Value))%" })
 $sldThreshold.Add_ValueChanged({ $lblThreshold.Content = "$([int]$sldThreshold.Value)s" })
@@ -843,12 +950,14 @@ $cmbLanguage.Add_SelectionChanged({
         $script:loc = Get-Locale $newLang
         Apply-Locale $script:loc
         Load-ConfigToGUI
+        Update-PluginToggleUI
     }
 })
 
 # ===== Show =====
 Load-ConfigToGUI
 Update-ProjectControls
+Update-PluginToggleUI
 $null = $Window.ShowDialog()
 
 # Cleanup

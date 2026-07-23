@@ -21,6 +21,10 @@ $sound = if ($cfg.watchdog.sound) { $cfg.watchdog.sound } else { $cfg.sound }
 $lastAlert = 0
 
 while ($true) {
+    # 每次循环重新读取配置：若已被禁用（例如 install.ps1 -Scope Disable）则自动退出，确保静音能即时生效
+    $cfg = Get-AlertConfig
+    if (-not $cfg.watchdog.enabled) { break }
+
     Set-Content -Path $lock -Value $PID   # 续命锁
     $now = [int][DateTimeOffset]::Now.ToUnixTimeSeconds()
 

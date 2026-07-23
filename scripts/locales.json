@@ -37,7 +37,13 @@
     "configSource": "配置来源:",
     "defaults": "(默认值)",
     "language": "语言",
-    "langName": "中文"
+    "langName": "中文",
+    "pluginEnabled": "插件已启用",
+    "pluginDisabled": "插件已禁用",
+    "toggleDisable": "禁用",
+    "toggleEnable": "启用",
+    "pluginHintOn": "点击立即静音所有提醒",
+    "pluginHintOff": "点击立即恢复所有提醒"
   },
   "en": {
     "title": "Claude Code Alert - Settings",
@@ -77,6 +83,12 @@
     "configSource": "Config:",
     "defaults": "(defaults)",
     "language": "Language",
-    "langName": "English"
+    "langName": "English",
+    "pluginEnabled": "Plugin Enabled",
+    "pluginDisabled": "Plugin Disabled",
+    "toggleDisable": "Disable",
+    "toggleEnable": "Enable",
+    "pluginHintOn": "Click to mute all alerts immediately",
+    "pluginHintOff": "Click to resume all alerts"
   }
 }

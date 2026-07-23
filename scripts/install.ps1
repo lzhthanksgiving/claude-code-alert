@@ -130,6 +130,13 @@ function Set-ScopeDisable {
     }
     $disabledCfg | ConvertTo-Json -Depth 4 | Set-Content -Path $configPath -Encoding UTF8
     Write-Host "All alerts disabled. Config written to: $configPath"
+
+    # 立即终止正在运行的看门狗后台进程，确保彻底静音
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'watchdog\.ps1' } | ForEach-Object {
+        try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch { }
+    }
+    Write-Host "Any running watchdog processes have been stopped."
+
     Write-Host "To re-enable, open the settings GUI or run: .\install.ps1 -Scope Global"
 }
 

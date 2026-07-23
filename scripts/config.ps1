@@ -3,9 +3,14 @@
 #
 # Config source priority (first found wins):
 #   1. $env:CLAUDE_ALERT_CONFIG     -> explicit JSON file path
-#   2. Plugin root config.json       -> $env:CLAUDE_PLUGIN_ROOT/config.json
-#   3. Project config                -> $env:CLAUDE_PROJECT_ROOT/.claude-code-alert/config.json
-#   4. User config                   -> ~/.claude-code-alert/config.json
+#   2. Project config                -> $env:CLAUDE_PROJECT_ROOT/.claude-code-alert/config.json
+#   3. User config                   -> ~/.claude-code-alert/config.json
+#   4. Plugin root config.json       -> $env:CLAUDE_PLUGIN_ROOT/config.json (bundled default, lowest)
+#
+# NOTE: The plugin-root config.json is only a bundled fallback. It MUST stay at the
+#       lowest priority, otherwise it would shadow the project/user configs. The GUI's
+#       "Current Project only" mode writes to the project config, which only takes effect
+#       if it ranks above the plugin root.
 #
 # Environment overrides:
 #   $env:CLAUDE_ALERT_SOUND          -> overrides global fallback sound only (not per-event sounds)
@@ -34,12 +39,12 @@ function Get-AlertConfig {
         try { $projectRoot = (Get-Location).Path } catch { $projectRoot = $null }
     }
 
-    # Build config file candidates
+    # Build config file candidates (priority order: explicit > project > user > plugin-root default)
     $candidates = @()
     if ($env:CLAUDE_ALERT_CONFIG) { $candidates += $env:CLAUDE_ALERT_CONFIG }
-    if ($root) { $candidates += (Join-Path $root 'config.json') }
     if ($projectRoot) { $candidates += (Join-Path $projectRoot '.claude-code-alert/config.json') }
     $candidates += (Join-Path $env:USERPROFILE '.claude-code-alert/config.json')
+    if ($root) { $candidates += (Join-Path $root 'config.json') }
 
     # Load first available config file
     $rawCfg = $null
