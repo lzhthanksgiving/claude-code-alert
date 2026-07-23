@@ -724,6 +724,7 @@ function Browse-Sound($textBox) {
 
 # ===== Load config into GUI =====
 function Load-ConfigToGUI {
+    $script:loadingConfig = $true
     $cfg = Get-AlertConfig
     $sldVolume.Value = [math]::Round($cfg.volume * 100)
     $lblVolume.Content = "$([math]::Round($cfg.volume * 100))%"
@@ -761,6 +762,7 @@ function Load-ConfigToGUI {
     if (-not $txtProjectPath.Text) { $txtProjectPath.Text = $projRoot }
 
     $tbSource.Text = "$($loc.configSource) $cfgSrc"
+    $script:loadingConfig = $false
 }
 
 # ===== Save =====
@@ -891,6 +893,18 @@ function Update-PluginToggleUI {
     }
 }
 
+# Flip all scene-sound + watchdog toggles at once (used by the master Disable/Enable switch).
+# Includes chkStuck (stuck-detection, part of the watchdog card) so "禁用" visually clears everything.
+function Set-AllEventToggles([bool]$on) {
+    $chkPermission.IsChecked = $on
+    $chkComplete.IsChecked  = $on
+    $chkError.IsChecked     = $on
+    $chkIdle.IsChecked      = $on
+    $chkStuck.IsChecked     = $on
+    $chkWatchdog.IsChecked  = $on
+}
+$script:loadingConfig = $false
+
 $btnTogglePlugin.Add_Click({
     $cur = Get-PluginEnabled
     $new = -not $cur
@@ -935,7 +949,8 @@ function Update-ProjectControls {
 }
 $rbGlobal.Add_Checked({ Update-ProjectControls })
 $rbProject.Add_Checked({ Update-ProjectControls })
-$rbDisabled.Add_Checked({ Update-ProjectControls })
+$rbDisabled.Add_Checked({ Update-ProjectControls; if (-not $script:loadingConfig) { Set-AllEventToggles $false } })
+$rbDisabled.Add_Unchecked({ if (-not $script:loadingConfig) { Set-AllEventToggles $true } })
 
 $btnDefaults.Add_Click({ Restore-Defaults })
 $btnSave.Add_Click({ Save-ConfigFromGUI; $Window.Close() })
