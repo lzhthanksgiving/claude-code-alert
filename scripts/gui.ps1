@@ -424,6 +424,7 @@ $loc = Get-Locale $lang
       <!-- Event Sounds -->
       <GroupBox x:Name="gbEvents" Header="Event Sounds" Padding="12" Margin="0,0,0,8">
         <StackPanel Grid.IsSharedSizeScope="True">
+          <TextBlock Text="提示：自定义音频文件路径请勿包含空格，否则可能播放失败。" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap"/>
           <!-- Row: Permission -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>

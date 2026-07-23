@@ -1,19 +1,18 @@
 # play-sound.ps1
-# 简单可靠的播放器（已验证可用，砍掉了在这台机器上永远假死的 WMPlayer.OCX 及其 STA 兜底）。
+# 简单可靠的播放器（v3：改用 NAudio 进程内解码，彻底去掉 ffmpeg）。
 #
 # 播放策略：
-#   .wav            -> System.Media.SoundPlayer（进程内、即时、可靠）
-#   .mp3 等其它格式 -> 用随插件打包的 ffmpeg 转码成临时 wav 再 SoundPlayer 播放
-#                     （这样音量滑块才会生效；SoundPlayer 自身不支持音量）
+#   用 NAudio.Wave.AudioFileReader（同时支持 .wav / .mp3，自带 Volume 属性）
+#   + NAudio.Wave.WaveOutEvent 播放。不再调用外部 ffmpeg.exe、不转码、不写临时文件，
+#   因此非默认（MP3）提示音播放也几乎即时（与默认 WAV 一样快）。
 #
-# 约定：由 claude-alert.ps1 / watchdog.ps1 / GUI 以
-#   -Sound <路径> -Volume <0~1> 调用。
+# 依赖：$PSScriptRoot\NAudio.dll（已随插件打包，NAudio 1.10 net35，匹配 .NET Framework / PS 5.1）。
 #
-# 调用方（claude-alert.ps1 / gui.ps1）一律通过 -EncodedCommand 把整条命令以
-# base64(UTF-16) 传给 powershell.exe，因此中文 / 空格 / 特殊字符路径都原样无损。
+# 约定：由 claude-alert.ps1 / watchdog.ps1 / GUI 以 -Sound <路径> -Volume <0~1> 调用。
+# 调用方一律通过 -EncodedCommand 把整条命令以 base64(UTF-16) 传给 powershell.exe，
+# 因此中文 / 特殊字符路径原样无损。
 #
-# 调试：每次调用都会往 $env:TEMP/claude-code-alert/play-debug.log 追加日志，
-# 方便排查"为什么没出声"。
+# 调试：每次调用都会往 $env:TEMP/claude-code-alert/play-debug.log 追加日志。
 
 param(
     [Parameter(Mandatory = $true)]
@@ -32,7 +31,7 @@ function Log($m) {
     "[$t] $m" | Out-File -FilePath $debugLog -Append -Encoding utf8
 }
 
-# 环境诊断（仅在首次写入时记录，避免刷屏）
+# 环境诊断（仅首次写入，避免刷屏）
 if (-not (Test-Path (Join-Path $logDir 'env-logged.flag'))) {
     $ver = $PSVersionTable.PSVersion.ToString()
     $lang = $ExecutionContext.SessionState.LanguageMode
@@ -42,81 +41,54 @@ if (-not (Test-Path (Join-Path $logDir 'env-logged.flag'))) {
 
 Log "=== called  Sound=[$Sound]  Volume=[$Volume]"
 
-function Play-WavFile($wav) {
-    Add-Type -AssemblyName System.Windows.Forms
-    $sp = New-Object System.Media.SoundPlayer $wav
-    $sp.PlaySync()
-}
-
 if (-not (Test-Path $Sound)) {
     Log "FILE_NOT_FOUND -> SystemSounds.Hand"
     [System.Media.SystemSounds]::Hand.Play()
     exit 1
 }
 
-# WAV：直接播放（即时、可靠；SoundPlayer 忽略音量，属可接受取舍）
-if ($Sound -match '\.wav$') {
-    try {
-        Log "WAV branch -> Play-WavFile"
-        Play-WavFile $Sound
-        Log "WAV OK"
-    }
-    catch {
-        Log "WAV FAILED: $($_.Exception.Message)"
-        [System.Media.SystemSounds]::Exclamation.Play()
-    }
-    exit 0
+# 加载 NAudio
+$dll = Join-Path $PSScriptRoot 'NAudio.dll'
+if (-not (Test-Path $dll)) {
+    Log "NAUDIO_MISSING -> SystemSounds.Exclamation"
+    [System.Media.SystemSounds]::Exclamation.Play()
+    exit 1
 }
 
-# 非 WAV：用 ffmpeg 转码后播放（应用音量）
-$ffmpeg = $null
-$fp = Join-Path $PSScriptRoot 'ffmpeg.exe'
-if (Test-Path $fp) { $ffmpeg = $fp }
-else {
-    $c = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
-    if ($c) { $ffmpeg = $c.Source }
+try {
+    Add-Type -Path $dll -ErrorAction Stop
+    Log "NAudio loaded"
 }
-Log "FFMPEG=[$ffmpeg] found=$(Test-Path $ffmpeg)"
-
-if ($ffmpeg -and (Test-Path $ffmpeg)) {
-    $tmp = Join-Path $env:TEMP ('cc_alert_' + [guid]::NewGuid().ToString('N') + '.wav')
-    $errFile = Join-Path $env:TEMP ('cc_err_' + [guid]::NewGuid().ToString('N') + '.txt')
-    $vol = [math]::Max(0.0, [math]::Min(1.0, $Volume))
-
-    # 用 [char]34（双引号字符）拼接，完全不依赖反引号转义，规避任何转义损坏。
-    $q = [char]34
-    $argStr = ('-hide_banner -loglevel error -y -i ' + $q + $Sound + $q +
-               ' -af ' + $q + ('volume=' + $vol) + $q +
-               ' -ar 44100 -ac 2 -f wav ' + $q + $tmp + $q)
-    Log "DBG Sound=[$Sound] vol=[$vol] tmp=[$tmp]"
-    Log "argStr=[$argStr]"
-
-    try {
-        $proc = Start-Process -FilePath $ffmpeg -ArgumentList $argStr -NoNewWindow -Wait -PassThru -RedirectStandardError $errFile
-        $rc = $proc.ExitCode
-        $err = ''
-        if (Test-Path $errFile) { $err = (Get-Content $errFile -Raw -ErrorAction SilentlyContinue) }
-        Log "ffmpeg rc=$rc tmpExists=$(Test-Path $tmp) err=[$err]"
-        if ($rc -eq 0 -and (Test-Path $tmp) -and (Get-Item $tmp).Length -gt 44) {
-            Play-WavFile $tmp
-            Log "MP3->WAV OK"
-        }
-        else {
-            throw "ffmpeg exit $rc : $err"
-        }
-    }
-    catch {
-        Log "MP3 FAILED: $($_.Exception.Message)"
-        [System.Media.SystemSounds]::Exclamation.Play()
-    }
-    finally {
-        if (Test-Path $tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
-        if (Test-Path $errFile) { Remove-Item $errFile -Force -ErrorAction SilentlyContinue }
-    }
-    exit 0
+catch {
+    # 同会话已加载过时 Add-Type 可能抛错，忽略继续用即可
+    Log "NAudio Add-Type note: $($_.Exception.Message)"
 }
 
-# 没有 ffmpeg 且不是 wav：退化为系统提示音
-Log "NO_FFMPEG -> SystemSounds.Exclamation"
-[System.Media.SystemSounds]::Exclamation.Play()
-exit 1
+$vol = [math]::Max(0.0, [math]::Min(1.0, $Volume))
+
+try {
+    $reader = New-Object NAudio.Wave.AudioFileReader($Sound)
+    $reader.Volume = [single]$vol
+
+    $waveOut = New-Object NAudio.Wave.WaveOutEvent
+    $waveOut.Init($reader)
+    $waveOut.Play()
+
+    # 阻塞直到播完（WaveOutEvent 是异步播放；老版本 SoundPlayer.PlaySync 是同步的，这里手动等）
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($waveOut.PlaybackState -eq [NAudio.Wave.PlaybackState]::Playing) {
+        Start-Sleep -Milliseconds 40
+        if ($sw.Elapsed.TotalSeconds -gt 300) { break }  # 兜底：最多等 5 分钟，防死等
+    }
+    $waveOut.Dispose()
+    $reader.Dispose()
+
+    Log "PLAY OK (NAudio) waited=$([math]::Round($sw.Elapsed.TotalMilliseconds))ms"
+}
+catch {
+    Log "PLAY FAILED: $($_.Exception.Message)"
+    [System.Media.SystemSounds]::Exclamation.Play()
+    exit 1
+}
+
+exit 0
