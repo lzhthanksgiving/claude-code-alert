@@ -158,11 +158,15 @@ if ($maxAbs -gt 0) {
 }
 Write-WavFile -FilePath (Join-Path $OutputDir 'error.wav') -Samples $errSamples
 
-# ========== Sound 4: Idle (ultra-short soft ping, 1000Hz, 80ms) ==========
+# ========== Sound 4: Idle (gentle two-note "ready" chime, rising, ~270ms) ==========
 Write-Host "Generating idle.wav..."
-$s = New-SineSamples -Frequency 1000 -Duration 0.08 -Amplitude 0.3
-$s = Add-Envelope -Samples $s -Attack 0.002 -Decay 0.04
-Write-WavFile -FilePath (Join-Path $OutputDir 'idle.wav') -Samples $s
+$t1 = New-SineSamples -Frequency 784 -Duration 0.10 -Amplitude 0.5
+$t1 = Add-Envelope -Samples $t1 -Attack 0.005 -Decay 0.03
+$gap = [float[]]::new([int]($SampleRate * 0.03))  # 30ms silence
+$t2 = New-SineSamples -Frequency 1047 -Duration 0.14 -Amplitude 0.6
+$t2 = Add-Envelope -Samples $t2 -Attack 0.005 -Decay 0.04
+$idleSamples = @($t1) + @($gap) + @($t2)
+Write-WavFile -FilePath (Join-Path $OutputDir 'idle.wav') -Samples $idleSamples
 
 # ========== Sound 5: Stuck (three urgent beeps, 880Hz, 750ms total) ==========
 Write-Host "Generating stuck.wav..."
