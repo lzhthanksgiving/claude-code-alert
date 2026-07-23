@@ -688,12 +688,17 @@ function Play-SoundAsync($soundPath) {
     # 统一走可靠的播放引擎 play-sound.ps1（WAV 经 SoundPlayer、MP3 经 ffmpeg 转码），
     # 与真实提示音完全一致。之前 GUI 进程内直接用 SoundPlayer.Play() 是异步调用，
     # 在 WPF 环境下经常静默失效——表现为点了试听却没声音（尤其 WAV）。
-    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(
-        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-        "$PSScriptRoot/play-sound.ps1",
-        '-Sound', $soundPath,
-        '-Volume', ($sldVolume.Value / 100.0)
-    )
+    # 用 -EncodedCommand（base64 UTF-16）传递整条命令，规避两类跨进程坑：
+    #  (1) 含空格路径被命令行拆断；(2) 中文路径跨进程命令行传参时编码损坏（→ 文件找不到→系统"咚"声）。
+    $playScript = Join-Path $PSScriptRoot 'play-sound.ps1'
+    $command = "& `"$playScript`" -Sound `"$soundPath`" -Volume $($sldVolume.Value / 100.0)"
+    $bytes = [System.Text.Encoding]::Unicode.GetBytes($command)
+    $encoded = [Convert]::ToBase64String($bytes)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'powershell.exe'
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+    $psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+    [System.Diagnostics.Process]::Start($psi) | Out-Null
 }
 
 function Browse-Sound($textBox) {
@@ -727,13 +732,8 @@ function Load-ConfigToGUI {
     $sldThreshold.Value = $cfg.watchdog.thresholdSeconds
     $lblThreshold.Content = "$($cfg.watchdog.thresholdSeconds)s"
 
-    # Scope
-    $cfgSrc = $cfg._source
-    if ($cfgSrc -eq 'defaults') { $rbGlobal.IsChecked = $true }
-    elseif ($cfgSrc -match '\.claude-code-alert') {
-        if ($cfgSrc -match '\.claude\\') { $rbGlobal.IsChecked = $true }
-        else { $rbProject.IsChecked = $true }
-    } else { $rbGlobal.IsChecked = $true }
+    # 配置来源统一为用户级单一文件，始终标记为「全局」
+    $rbGlobal.IsChecked = $true
 
     # Reflect the live enabled state on the Disable radio (kept in sync with the toggle button)
     if (-not (Get-PluginEnabled)) {
@@ -771,11 +771,9 @@ function Save-ConfigFromGUI {
             sound            = $txtStuck.Text.Trim()
         }
     }
-    if ($rbProject.IsChecked -and $projectPath) {
-        $configDir = Join-Path $projectPath '.claude-code-alert'
-    } else {
-        $configDir = Join-Path $env:USERPROFILE '.claude-code-alert'
-    }
+    # 配置统一存到用户级单一位置（~/.claude-code-alert/config.json），
+    # 不再按项目目录分散存储，避免状态互相打架、偶尔整体静音。
+    $configDir = Join-Path $env:USERPROFILE '.claude-code-alert'
     $configPath = Join-Path $configDir 'config.json'
     if (-not (Test-Path $configDir)) { New-Item -ItemType Directory -Force -Path $configDir | Out-Null }
     $newCfg | ConvertTo-Json -Depth 4 | Set-Content -Path $configPath -Encoding UTF8

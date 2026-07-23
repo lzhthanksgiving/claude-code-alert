@@ -84,12 +84,20 @@ if ($category) {
         }
         if (-not $dup) {
             Set-Content -Path $deb -Value $now
-            Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(
-                '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-                "$PSScriptRoot/play-sound.ps1",
-                '-Sound', "$eventSound",
-                '-Volume', $cfg.volume
-            )
+            # 用 -EncodedCommand（base64 UTF-16）传递整条命令，彻底规避两类跨进程坑：
+            #  (1) 含空格路径被 Start-Process/-File 命令行拆断；
+            #  (2) 中文路径经命令行参数跨进程传递时的编码损坏（控制台 GBK 代码页把中文转乱
+            #       → 文件找不到 → 系统"咚"声）。base64 编码对空格/中文/特殊字符全部无损。
+            $vol = if ($cfg.volume) { $cfg.volume } else { 1.0 }
+            $playScript = Join-Path $PSScriptRoot 'play-sound.ps1'
+            $command = "& `"$playScript`" -Sound `"$eventSound`" -Volume $vol"
+            $bytes = [System.Text.Encoding]::Unicode.GetBytes($command)
+            $encoded = [Convert]::ToBase64String($bytes)
+            $psi = New-Object System.Diagnostics.ProcessStartInfo
+            $psi.FileName = 'powershell.exe'
+            $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+            $psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+            [System.Diagnostics.Process]::Start($psi) | Out-Null
         }
     }
 }
