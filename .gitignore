@@ -17,6 +17,10 @@ desktop.ini
 # ---- 构建产物（Release ZIP 由 CI 或 build-release.ps1 生成）----
 *.zip
 
+# ---- ffmpeg 二进制（由 release 流程单独打包，不提交源码仓库）----
+scripts/ffmpeg.exe
+ffmpeg*.exe
+
 # ---- 内部交接文档（不应随包发布）----
 HANDOFF.md
 
