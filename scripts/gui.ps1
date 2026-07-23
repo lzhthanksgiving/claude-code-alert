@@ -235,7 +235,7 @@ $loc = Get-Locale $lang
               </Grid.ColumnDefinitions>
               <Grid Grid.Column='0' Width='40' Height='22'>
                 <Border x:Name='track' CornerRadius='11' Background='{StaticResource TrackBg}' BorderBrush='#C8C8C8' BorderThickness='1'/>
-                <Border x:Name='knob' Width='18' Height='18' CornerRadius='9' Background='White' BorderBrush='#00000022' BorderThickness='1' HorizontalAlignment='Left' VerticalAlignment='Center' Margin='2,0,0,0'/>
+                <Border x:Name='knob' Width='18' Height='18' CornerRadius='9' Background='White' BorderThickness='0' HorizontalAlignment='Left' VerticalAlignment='Center' Margin='2,0,0,0'/>
               </Grid>
               <ContentPresenter Grid.Column='1' Content='{TemplateBinding Content}' VerticalAlignment='Center' Margin='12,0,0,0'/>
             </Grid>
