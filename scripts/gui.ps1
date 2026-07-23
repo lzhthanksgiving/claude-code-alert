@@ -427,97 +427,77 @@ $loc = Get-Locale $lang
           <!-- Row: Permission -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto" SharedSizeGroup="EventLabelCol"/>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Width="18" Height="18" CornerRadius="6" Background="#378ADD" VerticalAlignment="Center">
-              <TextBlock Text="?" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <CheckBox x:Name="chkPermission" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource PermissionColor}'/>
-            <Label x:Name="lblPermission" Grid.Column="2" Content="Permission" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
-            <TextBox x:Name="txtPermission" Grid.Column="3" VerticalAlignment="Center" Margin="0"/>
-            <Button x:Name="btnBrowsePermission" Grid.Column="4" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
-            <Button x:Name="btnTestPermission" Grid.Column="5" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
+            <CheckBox x:Name="chkPermission" Grid.Column="0" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource PermissionColor}'/>
+            <Label x:Name="lblPermission" Grid.Column="1" Content="Permission" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
+            <TextBox x:Name="txtPermission" Grid.Column="2" VerticalAlignment="Center" Margin="0"/>
+            <Button x:Name="btnBrowsePermission" Grid.Column="3" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
+            <Button x:Name="btnTestPermission" Grid.Column="4" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
           </Grid>
           <!-- Row: Complete -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto" SharedSizeGroup="EventLabelCol"/>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Width="18" Height="18" CornerRadius="6" Background="#34C759" VerticalAlignment="Center">
-              <TextBlock Text="&#10003;" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <CheckBox x:Name="chkComplete" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource CompleteColor}'/>
-            <Label x:Name="lblComplete" Grid.Column="2" Content="Complete" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
-            <TextBox x:Name="txtComplete" Grid.Column="3" VerticalAlignment="Center" Margin="0"/>
-            <Button x:Name="btnBrowseComplete" Grid.Column="4" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
-            <Button x:Name="btnTestComplete" Grid.Column="5" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
+            <CheckBox x:Name="chkComplete" Grid.Column="0" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource CompleteColor}'/>
+            <Label x:Name="lblComplete" Grid.Column="1" Content="Complete" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
+            <TextBox x:Name="txtComplete" Grid.Column="2" VerticalAlignment="Center" Margin="0"/>
+            <Button x:Name="btnBrowseComplete" Grid.Column="3" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
+            <Button x:Name="btnTestComplete" Grid.Column="4" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
           </Grid>
           <!-- Row: Error -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto" SharedSizeGroup="EventLabelCol"/>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Width="18" Height="18" CornerRadius="6" Background="#FF3B30" VerticalAlignment="Center">
-              <TextBlock Text="&#215;" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <CheckBox x:Name="chkError" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource ErrorColor}'/>
-            <Label x:Name="lblError" Grid.Column="2" Content="Error" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
-            <TextBox x:Name="txtError" Grid.Column="3" VerticalAlignment="Center" Margin="0"/>
-            <Button x:Name="btnBrowseError" Grid.Column="4" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
-            <Button x:Name="btnTestError" Grid.Column="5" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
+            <CheckBox x:Name="chkError" Grid.Column="0" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource ErrorColor}'/>
+            <Label x:Name="lblError" Grid.Column="1" Content="Error" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
+            <TextBox x:Name="txtError" Grid.Column="2" VerticalAlignment="Center" Margin="0"/>
+            <Button x:Name="btnBrowseError" Grid.Column="3" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
+            <Button x:Name="btnTestError" Grid.Column="4" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
           </Grid>
           <!-- Row: Idle -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto" SharedSizeGroup="EventLabelCol"/>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Width="18" Height="18" CornerRadius="6" Background="#FF9500" VerticalAlignment="Center">
-              <TextBlock Text="z" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <CheckBox x:Name="chkIdle" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource IdleColor}'/>
-            <Label x:Name="lblIdle" Grid.Column="2" Content="Idle" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
-            <TextBox x:Name="txtIdle" Grid.Column="3" VerticalAlignment="Center" Margin="0"/>
-            <Button x:Name="btnBrowseIdle" Grid.Column="4" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
-            <Button x:Name="btnTestIdle" Grid.Column="5" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
+            <CheckBox x:Name="chkIdle" Grid.Column="0" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource IdleColor}'/>
+            <Label x:Name="lblIdle" Grid.Column="1" Content="Idle" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
+            <TextBox x:Name="txtIdle" Grid.Column="2" VerticalAlignment="Center" Margin="0"/>
+            <Button x:Name="btnBrowseIdle" Grid.Column="3" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
+            <Button x:Name="btnTestIdle" Grid.Column="4" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
           </Grid>
           <!-- Row: Stuck -->
           <Grid Margin="0,2">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto" SharedSizeGroup="EventLabelCol"/>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Width="18" Height="18" CornerRadius="6" Background="#AF52DE" VerticalAlignment="Center">
-              <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <CheckBox x:Name="chkStuck" Grid.Column="1" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource StuckColor}'/>
-            <Label x:Name="lblStuck" Grid.Column="2" Content="Stuck" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
-            <TextBox x:Name="txtStuck" Grid.Column="3" VerticalAlignment="Center" Margin="0"/>
-            <Button x:Name="btnBrowseStuck" Grid.Column="4" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
-            <Button x:Name="btnTestStuck" Grid.Column="5" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
+            <CheckBox x:Name="chkStuck" Grid.Column="0" IsChecked="True" VerticalAlignment="Center" Margin="4,0,4,0" Tag='{StaticResource StuckColor}'/>
+            <Label x:Name="lblStuck" Grid.Column="1" Content="Stuck" VerticalAlignment="Center" Padding="0" Margin="0,0,16,0"/>
+            <TextBox x:Name="txtStuck" Grid.Column="2" VerticalAlignment="Center" Margin="0"/>
+            <Button x:Name="btnBrowseStuck" Grid.Column="3" Content="Browse" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="8,0,0,0" FontSize="11"/>
+            <Button x:Name="btnTestStuck" Grid.Column="4" Content="Test" Width="56" Height="24" MinHeight="24" Padding="4,0" Margin="4,0,0,0" FontSize="11"/>
           </Grid>
         </StackPanel>
       </GroupBox>
