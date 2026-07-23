@@ -111,18 +111,17 @@ if ($ffmpeg -and (Test-Path $ffmpeg)) {
     $tmp = Join-Path $env:TEMP ('cc_alert_' + [guid]::NewGuid().ToString('N') + '.wav')
     $vol = [math]::Max(0.0, [math]::Min(1.0, $Volume))
     try {
-        $p = Start-Process -FilePath $ffmpeg -ArgumentList @(
-            '-hide_banner', '-loglevel', 'error', '-y',
-            '-i', $Sound,
-            '-af', "volume=$vol",
-            '-ar', '44100', '-ac', '2', '-f', 'wav', $tmp
-        ) -WindowStyle Hidden -Wait -PassThru
-        if ($p.ExitCode -eq 0 -and (Test-Path $tmp)) {
+        # IMPORTANT: use the call operator (&) instead of Start-Process -ArgumentList.
+        # PowerShell 5.1 does NOT auto-quote ArgumentList array elements that contain
+        # spaces, so a path like "C:\Music\周杰伦 - 兰亭序.mp3" got split into two args
+        # and ffmpeg failed with exit -2. The call operator quotes such paths correctly.
+        & $ffmpeg -hide_banner -loglevel error -y -i $Sound -af "volume=$vol" -ar 44100 -ac 2 -f wav $tmp
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $tmp)) {
             Play-WavFile $tmp
             Log "ffmpeg+SoundPlayer OK (vol=$vol)"
         }
         else {
-            throw "ffmpeg exit $($p.ExitCode)"
+            throw "ffmpeg exit $LASTEXITCODE"
         }
     }
     catch {
