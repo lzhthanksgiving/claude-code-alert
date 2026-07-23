@@ -17,5 +17,8 @@ desktop.ini
 # ---- 构建产物（Release ZIP 由 CI 或 build-release.ps1 生成）----
 *.zip
 
+# ---- 内部交接文档（不应随包发布）----
+HANDOFF.md
+
 # ---- Claude Code 本地状态 ----
 .claude/

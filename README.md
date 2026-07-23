@@ -35,13 +35,13 @@
 
 ```powershell
 # 直接通过 git 仓库安装插件
-claude plugin install https://github.com/YOUR_USERNAME/claude-code-alert
+claude plugin install https://github.com/lzhthanksgiving/claude-code-alert
 ```
 
 或者先克隆再手动添加：
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/claude-code-alert.git
+git clone https://github.com/lzhthanksgiving/claude-code-alert.git
 # 在 Claude Code 会话中执行：
 #   /plugin add <克隆下来的目录路径>
 ```
