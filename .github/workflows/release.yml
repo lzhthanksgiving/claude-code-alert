@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage plugin files
+        shell: pwsh
+        run: |
+          $src = "${{ github.workspace }}"
+          $dst = Join-Path $env:RUNNER_TEMP 'cca'
+          if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          $exclude = @('.git', '.github', 'config.json', '*.log')
+          Get-ChildItem -Path $src -Force | Where-Object { $_.Name -notin $exclude } | ForEach-Object {
+            Copy-Item -Recurse -Force $_.FullName -Destination (Join-Path $dst $_.Name)
+          }
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          $dst = Join-Path $env:RUNNER_TEMP 'cca'
+          $zip = "${{ github.workspace }}\claude-code-alert-${{ github.ref_name }}.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path "$dst\*" -DestinationPath $zip -Force
+          Write-Host "Built $zip"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: claude-code-alert-*.zip
+          generate_release_notes: true

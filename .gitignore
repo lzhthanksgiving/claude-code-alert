@@ -1,0 +1,21 @@
+# ---- 私人/运行时配置（不应随包发布）----
+# 运行时的配置写在 ~/.claude-code-alert/ 或 <项目>/.claude-code-alert/，
+# 插件目录里的 config.json 仅作者本地开发用，请勿提交。
+config.json
+
+# ---- 日志 / 临时 ----
+*.log
+play-debug.log
+tmp/
+temp/
+
+# ---- 操作系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 构建产物（Release ZIP 由 CI 或 build-release.ps1 生成）----
+*.zip
+
+# ---- Claude Code 本地状态 ----
+.claude/

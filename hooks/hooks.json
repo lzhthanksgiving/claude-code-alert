@@ -1,0 +1,79 @@
+{
+  "description": "需要用户介入/任务卡住时用声音提醒（支持自定义音频文件）。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/start-watchdog.ps1'\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event PreToolUse\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event PostToolUse\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event PostToolUseFailure\""
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event PermissionRequest\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event Stop\""
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& '${CLAUDE_PLUGIN_ROOT}/scripts/claude-alert.ps1' -Event Notification\""
+          }
+        ]
+      }
+    ]
+  }
+}

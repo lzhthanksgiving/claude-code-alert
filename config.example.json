@@ -1,0 +1,39 @@
+{
+  "sound": null,
+  "volume": 1.0,
+  "events": {
+    "PermissionRequest": {
+      "enabled": true,
+      "sound": "sounds/permission.wav"
+    },
+    "Stop": {
+      "enabled": true,
+      "sound": "sounds/complete.wav"
+    },
+    "StopFailure": {
+      "enabled": true,
+      "sound": "sounds/error.wav"
+    },
+    "PostToolUseFailure": {
+      "enabled": true,
+      "sound": "sounds/error.wav"
+    },
+    "Notification": {
+      "enabled": true,
+      "sound": "sounds/idle.wav"
+    },
+    "PreToolUse": {
+      "enabled": true,
+      "sound": null
+    },
+    "PostToolUse": {
+      "enabled": true,
+      "sound": null
+    }
+  },
+  "watchdog": {
+    "enabled": true,
+    "thresholdSeconds": 180,
+    "sound": "sounds/stuck.wav"
+  }
+}
